@@ -1,10 +1,10 @@
 # karaoke
 
-[![docker](https://github.com/OWNER/karaoke/actions/workflows/docker.yml/badge.svg)](https://github.com/OWNER/karaoke/actions/workflows/docker.yml)
+[![docker](https://github.com/maxischmaxi/karaoke/actions/workflows/docker.yml/badge.svg)](https://github.com/maxischmaxi/karaoke/actions/workflows/docker.yml)
 
 Generate TikTok / Instagram-style **transparent karaoke caption videos** from an audio file. Words appear in sync with what's spoken — usually 1–3 words at a time, with the active word highlighted — over a fully transparent background, so you can drop the output into Premiere, DaVinci Resolve, Final Cut, CapCut Desktop, etc. as an overlay.
 
-> Replace `OWNER` in the badge URL and the docker commands below with the GitHub user or organisation that hosts this repository (e.g. `acme/karaoke`). The image is published to `ghcr.io/OWNER/karaoke` automatically on every push to `main` and every `v*` tag.
+> The image is published to `ghcr.io/maxischmaxi/karaoke` automatically on every push to `main` and every `v*` tag.
 
 ## What you get
 
@@ -25,11 +25,11 @@ audio.mp3 ──►  ┌─────────────┐  ──►  �
 docker run --rm \
   -v karaoke-cache:/cache \
   -v "$PWD":/work \
-  ghcr.io/OWNER/karaoke:latest \
+  ghcr.io/maxischmaxi/karaoke:latest \
   input.mp3 -r 1080x1920 -o out.mov --language de
 ```
 
-Pin a specific release with `ghcr.io/OWNER/karaoke:v0.1.0` instead of `:latest` for reproducibility. Available tags:
+Pin a specific release with `ghcr.io/maxischmaxi/karaoke:v0.1.0` instead of `:latest` for reproducibility. Available tags:
 
 - `:latest` — tip of `main`
 - `:main` — same as `:latest`
@@ -49,7 +49,7 @@ Requirements:
 - ~3 GB free disk for the Parakeet model on first run
 
 ```bash
-git clone https://github.com/OWNER/karaoke
+git clone https://github.com/maxischmaxi/karaoke
 cd karaoke
 cargo build --release
 ./target/release/karaoke input.mp3 -r 1080x1920 -o out.mov
@@ -171,7 +171,7 @@ Buildkit's `--mount=type=cache` layers are persisted via the GHA cache backend, 
 
 The image package is private by default on its first push. To allow anonymous `docker pull`:
 
-1. After the first successful workflow run, open `https://github.com/OWNER?tab=packages`
+1. After the first successful workflow run, open `https://github.com/maxischmaxi?tab=packages`
 2. Click `karaoke` → **Package settings**
 3. Scroll to **Danger Zone** → **Change visibility** → **Public**
 
