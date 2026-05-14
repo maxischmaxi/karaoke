@@ -1,0 +1,87 @@
+name: docker
+
+# Build the karaoke Docker image and publish it to GitHub Container Registry.
+#
+# Triggers:
+#   - push to main  → build + push `:latest`, `:main`, `:sha-<short>`
+#   - tag v*        → build + push semver tags (`:v1.2.3`, `:1.2`, `:1`)
+#   - pull request  → build only (no push), so Dockerfile regressions are
+#                     caught before they hit main
+#   - manual        → workflow_dispatch from the Actions tab
+#
+# Security: every `${{ ... }}` expression below references either a trusted
+# context (github.repository / github.actor / secrets.GITHUB_TOKEN /
+# github.event_name) or a value derived from a pinned action. There are no
+# `run:` steps that interpolate untrusted user input (PR titles, commit
+# messages, etc.), so this workflow is safe against actions-injection.
+#
+# Image visibility is private by default on first push — make it public in
+# the package settings (see README "First-time setup").
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Skipped for pull requests — they only verify the Dockerfile builds.
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}
+            type=sha,format=short,prefix=sha-
+            type=raw,value=latest,enable={{is_default_branch}}
+          labels: |
+            org.opencontainers.image.title=karaoke
+            org.opencontainers.image.description=Generate transparent TikTok-style karaoke caption videos from audio
+            org.opencontainers.image.licenses=MIT OR Apache-2.0
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # GitHub Actions cache backend persists Buildkit's `--mount=type=cache`
+          # layers across runs — cuts rebuilds from ~15 min to ~5 min when
+          # only the project source changed.
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64
