@@ -1,0 +1,10 @@
+target/
+.git/
+.github/
+*.mov
+*.webm
+*.mp4
+*.mp3
+*.wav
+out/
+.env

@@ -1,0 +1,12 @@
+/target
+*.swp
+.DS_Store
+/out
+/out/
+input.*
+*.mov
+*.webm
+*.mp4
+!tests/fixtures/*
+.env
+*.mp3
